@@ -1302,8 +1302,8 @@ main {
   padding: var(--s-7) var(--s-4);
   overflow: hidden;
   isolation: isolate;
-  color: var(--text-primary);
-  background: #edf3f0;
+  color: #12354a;
+  background: #9fd8f5;
 }
 
 .about-sky {
@@ -1313,7 +1313,7 @@ main {
   background:
     radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.82) 0 4%, transparent 16%),
     radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.58) 0 5%, transparent 18%),
-    linear-gradient(180deg, #cbdedc 0%, #e4eeeb 52%, #f4f5ef 100%);
+    linear-gradient(180deg, #77c8f3 0%, #bde9ff 52%, #e8f8ff 100%);
   transform: translateY(var(--about-parallax, 0px));
   will-change: transform;
 }
@@ -1333,15 +1333,15 @@ main {
 }
 
 .about .section-label {
-  color: var(--text-primary);
+  color: #12354a;
 }
 
 .about .section-number {
-  color: var(--text-tertiary);
+  color: rgba(18, 53, 74, 0.68);
 }
 
 .about .section-label h2 {
-  color: var(--text-primary);
+  color: #12354a;
 }
 
 .about-grid {
@@ -1360,16 +1360,16 @@ main {
   justify-content: center;
   height: 360px;
   overflow: hidden;
-  border: 1px solid rgba(17, 17, 17, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 26px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.22));
-  box-shadow: 0 24px 56px rgba(17, 17, 17, 0.1), inset 0 1px rgba(255, 255, 255, 0.68);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12));
+  box-shadow: 0 24px 56px rgba(37, 111, 153, 0.2), inset 0 1px rgba(255, 255, 255, 0.68);
 }
 
 .about-portrait-frame::before {
   position: absolute;
   inset: 18px;
-  border: 1px solid rgba(17, 17, 17, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 18px;
   content: '';
 }
@@ -1381,7 +1381,7 @@ main {
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 18px 16px rgba(17, 17, 17, 0.14));
+  filter: drop-shadow(0 18px 16px rgba(15, 54, 77, 0.16));
 }
 
 .about-copy {
@@ -1399,7 +1399,7 @@ main {
 
 .about-copy h3 {
   margin-bottom: var(--s-3);
-  color: var(--text-primary);
+  color: #12354a;
   font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 3.7rem);
   line-height: 1;
@@ -1409,7 +1409,7 @@ main {
 .about-copy > p:not(.about-kicker) {
   max-width: 490px;
   margin-bottom: var(--s-2);
-  color: var(--text-secondary);
+  color: #28556c;
   line-height: 1.7;
 }
 
@@ -1425,7 +1425,7 @@ main {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.35);
-  color: var(--text-primary);
+  color: #12354a;
   font-family: var(--font-mono);
   font-size: 0.68rem;
 }
