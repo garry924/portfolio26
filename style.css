@@ -1302,8 +1302,8 @@ main {
   padding: var(--s-7) var(--s-4);
   overflow: hidden;
   isolation: isolate;
-  color: #12354a;
-  background: #9fd8f5;
+  color: var(--text-primary);
+  background: #edf3f0;
 }
 
 .about-sky {
@@ -1313,7 +1313,7 @@ main {
   background:
     radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.82) 0 4%, transparent 16%),
     radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.58) 0 5%, transparent 18%),
-    linear-gradient(180deg, #77c8f3 0%, #bde9ff 52%, #e8f8ff 100%);
+    linear-gradient(180deg, #cbdedc 0%, #e4eeeb 52%, #f4f5ef 100%);
   transform: translateY(var(--about-parallax, 0px));
   will-change: transform;
 }
@@ -1333,15 +1333,15 @@ main {
 }
 
 .about .section-label {
-  color: #12354a;
+  color: var(--text-primary);
 }
 
 .about .section-number {
-  color: rgba(18, 53, 74, 0.68);
+  color: var(--text-tertiary);
 }
 
 .about .section-label h2 {
-  color: #12354a;
+  color: var(--text-primary);
 }
 
 .about-grid {
@@ -1360,16 +1360,16 @@ main {
   justify-content: center;
   height: 360px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(17, 17, 17, 0.1);
   border-radius: 26px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12));
-  box-shadow: 0 24px 56px rgba(37, 111, 153, 0.2), inset 0 1px rgba(255, 255, 255, 0.68);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.22));
+  box-shadow: 0 24px 56px rgba(17, 17, 17, 0.1), inset 0 1px rgba(255, 255, 255, 0.68);
 }
 
 .about-portrait-frame::before {
   position: absolute;
   inset: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(17, 17, 17, 0.1);
   border-radius: 18px;
   content: '';
 }
@@ -1381,7 +1381,7 @@ main {
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 18px 16px rgba(15, 54, 77, 0.16));
+  filter: drop-shadow(0 18px 16px rgba(17, 17, 17, 0.14));
 }
 
 .about-copy {
@@ -1390,7 +1390,7 @@ main {
 
 .about-kicker {
   margin-bottom: var(--s-2);
-  color: #176486;
+  color: #117a65;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.12em;
@@ -1399,7 +1399,7 @@ main {
 
 .about-copy h3 {
   margin-bottom: var(--s-3);
-  color: #12354a;
+  color: var(--text-primary);
   font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 3.7rem);
   line-height: 1;
@@ -1409,7 +1409,7 @@ main {
 .about-copy > p:not(.about-kicker) {
   max-width: 490px;
   margin-bottom: var(--s-2);
-  color: #28556c;
+  color: var(--text-secondary);
   line-height: 1.7;
 }
 
@@ -1422,10 +1422,10 @@ main {
 
 .about-details span {
   padding: 0.55rem 0.75rem;
-  border: 1px solid rgba(18, 53, 74, 0.16);
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.35);
-  color: #12354a;
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.68rem;
 }
