@@ -91,7 +91,7 @@ document.querySelectorAll('.mobile-menu-link').forEach(link => {
 });
 
 // --- SCROLL REVEAL ---
-const revealTargets = document.querySelectorAll('.project, .expertise, .contact');
+const revealTargets = document.querySelectorAll('.project, .about, .expertise, .contact');
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -148,6 +148,29 @@ function requestHeroDepth() {
 window.addEventListener('scroll', requestHeroDepth, { passive: true });
 window.addEventListener('resize', requestHeroDepth, { passive: true });
 requestHeroDepth();
+
+// --- ABOUT SKY PARALLAX ---
+const aboutSection = document.querySelector('.about');
+const aboutSky = document.querySelector('.about-sky');
+let aboutParallaxFrame = 0;
+
+function updateAboutParallax() {
+  if (!aboutSection || !aboutSky) return;
+  const rect = aboutSection.getBoundingClientRect();
+  const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+  const offset = (Math.min(1, Math.max(0, progress)) - 0.5) * -90;
+  aboutSky.style.setProperty('--about-parallax', `${offset}px`);
+  aboutParallaxFrame = 0;
+}
+
+function requestAboutParallax() {
+  if (aboutParallaxFrame) return;
+  aboutParallaxFrame = window.requestAnimationFrame(updateAboutParallax);
+}
+
+window.addEventListener('scroll', requestAboutParallax, { passive: true });
+window.addEventListener('resize', requestAboutParallax);
+requestAboutParallax();
 
 // --- HERO OBJECT PHYSICS ---
 const physicsShapes = [...document.querySelectorAll('.hero-scene .shape')].map((element) => {
