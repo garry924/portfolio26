@@ -1303,7 +1303,7 @@ main {
   overflow: hidden;
   isolation: isolate;
   color: #12354a;
-  background: #9fd8f5;
+  background: var(--highlight);
 }
 
 .about-sky {
@@ -1313,7 +1313,7 @@ main {
   background:
     radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.82) 0 4%, transparent 16%),
     radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.58) 0 5%, transparent 18%),
-    linear-gradient(180deg, #77c8f3 0%, #bde9ff 52%, #e8f8ff 100%);
+    linear-gradient(180deg, #ccff00 0%, #ccff00 68%, #a8d900 100%);
   transform: translateY(var(--about-parallax, 0px));
   will-change: transform;
 }
