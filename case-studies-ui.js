@@ -1,342 +1,220 @@
-import { projects } from './case-studies.js';
+import { projects, trips, animalCare } from './case-studies.js';
+import openIcon from './design/link.svg';
+import pixel from './design/visual-craft.webp';
+import animal from './design/gaurdian.webp';
+import earbud from './design/aura.webp';
+import kitchen from './design/valueline.webp';
 
-const view = document.getElementById('case-study-view');
+const base = import.meta.env.BASE_URL;
+const covers = {
+  pixelgame: pixel,
+  gaurdian: animal,
+  aura: earbud,
+  valueline: kitchen,
+  redthumb: base + 'portfolio26/red_thumb_landscape_16x9_(1).png',
+};
+const videos = { aura: 'portfolio26/aura-earbud.webm', valueline: 'portfolio26/valueline.webm' };
+const external = 'target="_blank" rel="noopener noreferrer"';
+const arrow = `<img src="${openIcon}" alt="">`;
+const levels = [
+  ['lowfi', 'Wireframe'],
+  ['medium', 'Mid-fidelity'],
+  ['final', 'Final design'],
+];
+const screens = { tripPlanner: trips, gaurdian: animalCare };
+const study = document.querySelector('#study');
+const home = document.querySelector('#home');
+const dialog = document.querySelector('dialog');
+const pageTitle = document.title;
 
-let lastFocused = null;
-let cleanupAuraParallax = null;
-let cleanupGaurdianBg = null;
-
-function esc(value) {
-  const div = document.createElement('div');
-  div.textContent = String(value);
-  return div.innerHTML;
+function source(id, index, level = 'final') {
+  const key = screens[id][index][1];
+  return base + (id === 'gaurdian' ? `pawtracks/${level}/${key}.webp` : `upcoming-projects/${key}.png`);
 }
 
-function renderMedia(project) {
-  if (project.media.type === 'video') {
-    return `<video class="case-hero-media" src="${project.media.src}" alt="${project.name} preview" autoplay muted loop playsinline></video>`;
-  }
-  if (project.media.type === 'gallery') {
-    const shots = [
-      ['Build_App_from_Data_(2).png', 'Upload itinerary'],
-      ['Build_App_from_Data_(1).png', 'Itinerary board'],
-      ['Build_App_from_2Data.png', 'Settlements'],
-      ['Build_App_from_Data-1.png', 'Profile'],
-      ['Build_App_from_Data.png', 'Trip overview'],
-      ['Build_App_from_Data_(5).png', 'Expenses'],
-      ['Build_App_from_Data_(6).png', 'Sharing'],
-      ['Build_App_from_Data_(7).png', 'Wrap-up'],
-    ];
-    return `<div class="case-hero-media case-gallery">${shots.map(([file, label]) => `
-      <figure class="case-gallery-item">
-        <img src="/portfolio26/upcoming-projects/${file}" alt="SettleThat ${label} screen" loading="lazy" />
-        <figcaption>${label}</figcaption>
-      </figure>`).join('')}</div>`;
-  }
-  if (project.media.type === 'fidelity') {
-    const folder = project.media.folder;
-    const doubled = [...project.media.screens, ...project.media.screens];
-    return `<div class="case-hero-media pt-marquee" data-pt-marquee aria-label="Final screens — endless scroll">
-      <div class="pt-track">
-        ${doubled.map((s) => `
-          <button class="pt-shot" type="button" data-screen="${esc(s.key)}" aria-label="Show ${esc(s.label)} design process">
-            <img src="/portfolio26/${folder}/final/${esc(s.key)}.webp" alt="${esc(project.name)} ${esc(s.label)} screen, final design" loading="lazy" />
-            <span>${esc(s.label)}</span>
-          </button>`).join('')}
-      </div>
-    </div>`;
-  }
-  return `<img class="case-hero-media" src="${project.media.src}" alt="${project.media.alt}" loading="lazy" />`;
-}
-
-function renderGaurdianBg(project) {
-  const folder = project.media.folder;
-  const tripled = [...project.media.screens, ...project.media.screens, ...project.media.screens];
-  const row = tripled.map((s) => `<img src="/portfolio26/${folder}/final/${esc(s.key)}.webp" alt="" loading="lazy" decoding="async" />`).join('');
-  return `<div class="gd-bg-marquee" data-gd-bg aria-hidden="true">
-    <div class="gd-rows">
-      ${Array.from({ length: 5 }, () => `<div class="gd-row"><div class="gd-track">${row}</div></div>`).join('')}
-    </div>
+function gallery(id, compact = false) {
+  return `<div class="gallery ${compact ? 'compact' : ''}" data-gallery="${id}">
+    ${screens[id]
+      .map(
+        ([title], i) => `
+      <button data-index="${i}" aria-label="Enlarge ${title}">
+        <img loading="lazy" src="${source(id, i)}" alt="">
+        ${compact ? '' : `<span>${title}</span>`}
+      </button>`,
+      )
+      .join('')}
   </div>`;
 }
 
-function renderFidelityCompare(project) {
-  const folder = project.media.folder;
-  const first = project.media.screens.find((s) => s.key === 'home') || project.media.screens[0];
-  return `
-    <section class="case-section pt-compare-section">
-      <p class="pt-compare-hint">Tap any screen in the scroll above to compare its low-fidelity, medium-fidelity, and final designs side by side.</p>
-      <span class="pt-current-screen" id="ptScreenName">Showing: ${esc(first.label)}</span>
-      <div class="pt-compare">
-        <figure class="pt-fidelity-col">
-          <span class="pt-col-label">Low fidelity</span>
-          <img id="ptLow" src="/portfolio26/${folder}/lowfi/${esc(first.key)}.webp" alt="${esc(first.label)} low-fidelity wireframe" />
-        </figure>
-        <figure class="pt-fidelity-col">
-          <span class="pt-col-label">Medium fidelity</span>
-          <img id="ptMedium" src="/portfolio26/${folder}/medium/${esc(first.key)}.webp" alt="${esc(first.label)} medium-fidelity design" />
-        </figure>
-        <figure class="pt-fidelity-col">
-          <span class="pt-col-label">Final (high fidelity)</span>
-          <img id="ptFinal" src="/portfolio26/${folder}/final/${esc(first.key)}.webp" alt="${esc(first.label)} final design" />
-        </figure>
-      </div>
-    </section>`;
-}
-
-function bindFidelityCompare(project) {
-  const marquee = view.querySelector('[data-pt-marquee]');
-  if (!marquee) return;
-  const low = view.querySelector('#ptLow');
-  const medium = view.querySelector('#ptMedium');
-  const final = view.querySelector('#ptFinal');
-  const nameEl = view.querySelector('#ptScreenName');
-  const compare = view.querySelector('.pt-compare');
-
-  const showScreen = (key) => {
-    const screen = project.media.screens.find((s) => s.key === key);
-    if (!screen) return;
-
-    low.src = `/portfolio26/${folder}/lowfi/${key}.webp`;
-    medium.src = `/portfolio26/${folder}/medium/${key}.webp`;
-    final.src = `/portfolio26/${folder}/final/${key}.webp`;
-    low.alt = `${screen.label} low-fidelity wireframe`;
-    medium.alt = `${screen.label} medium-fidelity design`;
-    final.alt = `${screen.label} final design`;
-    nameEl.textContent = `Showing: ${screen.label}`;
-
-    compare?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const folder = project.media.folder;
-  let pressedShot = null;
-
-  marquee.addEventListener('pointerdown', (event) => {
-    pressedShot = event.target.closest('.pt-shot');
-  });
-
-  marquee.addEventListener('pointerup', (event) => {
-    const releasedShot = event.target.closest('.pt-shot');
-    if (pressedShot && releasedShot === pressedShot) showScreen(pressedShot.dataset.screen);
-    pressedShot = null;
-  });
-
-  marquee.addEventListener('click', (event) => {
-    const btn = event.target.closest('.pt-shot');
-    if (btn) showScreen(btn.dataset.screen);
-  });
-}
-
-function bindAuraParallax() {
-  const stage = view.querySelector('.case-study-aura-body');
-  const content = view.querySelector('.case-study-aura-content');
-  if (!stage || !content) return;
-
-  let frame = 0;
-  let currentBackgroundShift = 0;
-  let currentContentShift = 0;
-  let targetBackgroundShift = 0;
-  let targetContentShift = 0;
-
-  const updateTarget = () => {
-    const bounds = stage.getBoundingClientRect();
-    const progress = Math.max(-1, Math.min(1, (window.innerHeight * 0.5 - (bounds.top + bounds.height * 0.5)) / (window.innerHeight + bounds.height)));
-    targetBackgroundShift = progress * -110;
-    targetContentShift = progress * 18;
-
-    if (!frame) frame = window.requestAnimationFrame(animate);
-  };
-
-  const animate = () => {
-    currentBackgroundShift += (targetBackgroundShift - currentBackgroundShift) * 0.12;
-    currentContentShift += (targetContentShift - currentContentShift) * 0.12;
-    stage.style.setProperty('--aura-bg-shift', `${currentBackgroundShift.toFixed(2)}px`);
-    content.style.setProperty('--aura-content-shift', `${currentContentShift.toFixed(2)}px`);
-
-    if (Math.abs(targetBackgroundShift - currentBackgroundShift) > 0.05 || Math.abs(targetContentShift - currentContentShift) > 0.05) {
-      frame = window.requestAnimationFrame(animate);
-    } else {
-      frame = 0;
-    }
-  };
-
-  window.addEventListener('scroll', updateTarget, { passive: true });
-  window.addEventListener('resize', updateTarget);
-  updateTarget();
-
-  cleanupAuraParallax = () => {
-    window.removeEventListener('scroll', updateTarget);
-    window.removeEventListener('resize', updateTarget);
-    if (frame) window.cancelAnimationFrame(frame);
-    cleanupAuraParallax = null;
-  };
-}
-
-function bindGaurdianBg() {
-  const layer = view.querySelector('[data-gd-bg]');
-  if (!layer) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const tracks = Array.from(layer.querySelectorAll('.gd-track'));
-  // Each strip scrolls at its own rate (variable speed) for a layered feel.
-  const speeds = [0.35, 0.55, 0.8, 0.55, 0.35];
-  const currents = tracks.map(() => 0);
-  let raf = 0;
-
-  const animate = () => {
-    let settled = true;
-    tracks.forEach((track, i) => {
-      const loopWidth = track.scrollWidth / 3;
-      if (loopWidth <= 0) return;
-      const target = (window.scrollY * speeds[i]) % loopWidth;
-      let delta = target - currents[i];
-      if (delta > loopWidth / 2) delta -= loopWidth;
-      if (delta < -loopWidth / 2) delta += loopWidth;
-      currents[i] += delta * 0.09;
-      if (currents[i] >= loopWidth) currents[i] -= loopWidth;
-      if (currents[i] < 0) currents[i] += loopWidth;
-      if (Math.abs(delta) > 0.1) settled = false;
-      track.style.transform = `translateX(${(-currents[i]).toFixed(2)}px)`;
-    });
-    raf = settled ? 0 : window.requestAnimationFrame(animate);
-  };
-
-  const onScroll = () => {
-    if (!raf) raf = window.requestAnimationFrame(animate);
-  };
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  cleanupGaurdianBg = () => {
-    window.removeEventListener('scroll', onScroll);
-    if (raf) window.cancelAnimationFrame(raf);
-    cleanupGaurdianBg = null;
-  };
-}
-
-function renderCaseStudy(project) {
-  cleanupAuraParallax?.();
-  cleanupGaurdianBg?.();
-  const cta = project.url
-    ? `<a class="case-cta" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">
-        <span>Go to Live Website</span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+function card(p) {
+  const link = '#/' + p.slug;
+  return `<article class="project">
+    ${
+      p.id === 'tripPlanner'
+        ? gallery(p.id, true)
+        : `
+      <a class="preview" href="${link}" aria-label="${p.name} case study">
+        <img loading="lazy" src="${covers[p.id]}" alt="">
       </a>`
-    : `<span class="case-cta case-cta-disabled" aria-disabled="true">Concept project — no live site yet</span>`;
-
-  const sections = [
-    { title: 'Overview', body: esc(project.overview) },
-    { title: 'The Problem', body: esc(project.problem) },
-  ];
-  if (project.media.type === 'fidelity') sections.push({ title: 'From wireframe to final', compare: true });
-  sections.push({ title: 'Key Highlights', highlights: true });
-
-  const sectionsHtml = sections.map((section, i) => {
-    const number = String(i + 1).padStart(2, '0');
-    let content = '';
-    if (section.compare) content = renderFidelityCompare(project);
-    if (section.highlights) {
-      content = `<div class="case-highlights">
-        ${project.highlights.map((h, hi) => `
-          <article class="case-highlight${h.image ? ' case-highlight-media' : ''}">
-            ${h.image ? `<img class="case-highlight-img" src="${esc(h.image)}" alt="${esc(h.title)} screen" loading="lazy" />` : ''}
-            <h3>${esc(h.title)}</h3>
-            <p>${esc(h.body)}</p>
-          </article>`).join('')}
-      </div>`;
     }
-    if (section.stats) {
-      content = `<div class="case-stats">
-        ${project.stats.map((s) => `
-          <div class="case-stat">
-            <span class="case-stat-value">${esc(s.value)}</span>
-            <span class="case-stat-label">${esc(s.label)}</span>
-          </div>`).join('')}
-      </div>`;
-    }
-    return `
-      <section class="case-section">
-        <div class="case-section-label"><span class="section-number">${number}</span><h2>${esc(section.title)}</h2></div>
-        ${section.body ? `<p class="case-body">${section.body}</p>` : ''}
-        ${content}
-      </section>`;
-  });
-
-  view.className = `case-study-view case-study-${project.slug}`;
-  view.innerHTML = `
-    ${project.slug === 'gaurdian' ? renderGaurdianBg(project) : ''}
-    <section class="case-hero">
-      <nav class="case-breadcrumbs" aria-label="Breadcrumb">
-        <a href="#/" class="case-crumb">Projects</a>
-        <span class="case-crumb-sep" aria-hidden="true">/</span>
-        <span class="case-crumb current" aria-current="page">${esc(project.name)}</span>
-      </nav>
-      <div class="case-hero-content">
-        <h1>${esc(project.name)}</h1>
-        <p class="case-tagline">${esc(project.tagline)}</p>
-        <div class="case-tags">${project.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-      </div>
-      <div class="case-hero-visual">${renderMedia(project)}</div>
-    </section>
-    <div class="case-study-body${project.slug === 'aura' ? ' case-study-aura-body' : ''}">
-      ${project.slug === 'aura' ? '<div class="case-study-aura-bg" aria-hidden="true"></div><div class="case-study-aura-content">' : ''}
-      ${sectionsHtml.join('')}
-      ${project.slug === 'aura' ? '</div>' : ''}
+    <a class="description" href="${link}">
+      <h3>${p.name}</h3><p>${p.subtitle}</p><span class="tag">${p.tags[0]}</span>
+    </a>
+    <div class="actions">
+      <button class="like" data-project="${p.id}" aria-label="Like ${p.name}" aria-pressed="false">${p.likes}</button>
+      ${p.url ? `<a href="${p.url}" ${external}>View project ${arrow}</a>` : `<a href="${link}">View case study ${arrow}</a>`}
     </div>
-    <section class="case-final">
-      <p class="case-final-lead">${project.url ? 'Explore the full experience on the live site.' : 'This is a concept design — process work shown above.'}</p>
-      ${cta}
+  </article>`;
+}
+
+function compare(index) {
+  const title = animalCare[index][0];
+  return `<h3>${title} screen</h3>
+    <div class="versions">${levels
+      .map(
+        ([level, label]) => `
+      <button data-index="${index}" data-level="${level}">
+        ${label}<img loading="lazy" src="${source('gaurdian', index, level)}" alt="${title}">
+      </button>`,
+      )
+      .join('')}
+    </div>`;
+}
+
+function media(p) {
+  if (screens[p.id]) return gallery(p.id);
+  if (videos[p.id])
+    return `<video controls playsinline preload="none" poster="${covers[p.id]}" src="${base + videos[p.id]}" aria-label="${p.name} walkthrough"></video>`;
+  return `<img class="feature" src="${covers[p.id]}" alt="${p.name} — ${p.subtitle}">`;
+}
+
+function projectPage(p) {
+  const care = p.id === 'gaurdian';
+  const highlights = ['ai-care', 'community', 'report-animal'];
+  return `<div class="crumb"><a href="#work">Projects</a> &nbsp; / &nbsp; ${p.name}</div>
+    <div class="heading">
+      <h1 tabindex="-1">${p.name}<span>.</span></h1>
+      <div>${p.tags.map((label) => `<span class="tag">${label}</span>`).join('')}</div>
+    </div>
+    <p class="tagline">${p.tagline}</p>
+    ${media(p)}
+    <section class="story"><h2><small>01</small>Overview</h2><p>${p.overview}</p></section>
+    <section class="story"><h2><small>02</small>The challenge</h2><p>${p.problem}</p></section>
+    ${
+      care
+        ? `<section><h2><small>03</small>From wireframe to final</h2>
+      <p>Choose a screen in the gallery above to compare its three design stages.</p>
+      <div id="compare" data-gallery="gaurdian">${compare(2)}</div></section>`
+        : ''
+    }
+    <section><h2><small>${care ? '04' : '03'}</small>Design decisions</h2>
+      <div class="choices">${p.choices
+        .map(
+          ([title, desc], i) => `<div>
+        ${care ? `<img loading="lazy" src="${base}portfolio26/key-highlights/${highlights[i]}.png" alt="">` : ''}
+        <h3>${title}</h3><p>${desc}</p></div>`,
+        )
+        .join('')}
+      </div>
     </section>
-  `;
-
-  if (project.media.type === 'fidelity') bindFidelityCompare(project);
-  if (project.slug === 'aura') bindAuraParallax();
-  if (project.slug === 'gaurdian') bindGaurdianBg();
+    <div class="end"><h2>${p.cta}<b>.</b></h2>
+      ${p.url ? `<a class="pill" href="${p.url}" ${external}>Open project ${arrow}</a>` : `<a class="pill" href="#work">Back to gallery ${arrow}</a>`}
+    </div>`;
 }
 
-function slugForCard(card) {
-  const btn = card.querySelector('.like-btn[data-project]');
-  const key = btn ? btn.dataset.project : null;
-  const fallback = card.id.replace(/^card-/, '');
-  const project = (key && projects[key]) || projects[fallback];
-  return project ? project.slug : null;
+let current, index, stage;
+function display(step = 0) {
+  const slides = screens[current];
+  index = (index + step + slides.length) % slides.length;
+  const frame = dialog.querySelector('#screen');
+  frame.src = source(current, index, stage);
+  frame.alt = slides[index][0];
+  dialog.querySelector('#caption').textContent = `${frame.alt} · ${index + 1}/${slides.length}`;
+  dialog
+    .querySelectorAll('[data-stage]')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.stage === stage));
 }
 
-function navigateFromHash() {
-  const slug = decodeURIComponent(location.hash.replace(/^#\/?/, '')).replace(/^\//, '');
-  const project = Object.values(projects).find((p) => p.slug === slug);
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-index]');
+  if (!target) return;
+  current = target.closest('[data-gallery]').dataset.gallery;
+  index = Number(target.dataset.index);
+  stage = target.dataset.level || 'final';
+  dialog.querySelector('#stages').innerHTML =
+    current === 'gaurdian'
+      ? levels.map(([level, label]) => `<button data-stage="${level}">${label}</button>`).join('')
+      : '';
+  display();
+  dialog.showModal();
+});
+dialog.addEventListener('click', (e) => {
+  if (e.target === dialog || e.target.closest('.close')) dialog.close();
+  if (e.target.dataset.stage) {
+    stage = e.target.dataset.stage;
+    display();
+  }
+});
+dialog.querySelector('.controls button:first-child').onclick = () => display(-1);
+dialog.querySelector('.controls button:last-child').onclick = () => display(1);
+dialog.onkeydown = (e) => {
+  if (e.key === 'ArrowLeft') display(-1);
+  if (e.key === 'ArrowRight') display(1);
+};
+dialog.onclose = () => {
+  const panel = study.querySelector('#compare');
+  if (current === 'gaurdian' && panel) {
+    const focused = panel.contains(document.activeElement);
+    panel.innerHTML = compare(index);
+    if (focused) panel.querySelector(`[data-level="${stage}"]`).focus({ preventScroll: true });
+  }
+};
 
+let previousFocus,
+  previousY = 0;
+function route() {
+  if (dialog.open) dialog.close();
+  const slug = location.hash.replace(/^#\/?/, '');
+  const project = projects.find((p) => p.slug === slug || p.id === slug);
+  const wasStudy = !study.hidden;
+  if (project && !wasStudy) {
+    previousFocus = home.contains(document.activeElement) ? document.activeElement : null;
+    previousY = scrollY;
+  }
+  home.hidden = Boolean(project);
+  study.hidden = !project;
+  document.title = project ? project.name + ' — Girikshit Kumar' : pageTitle;
+  study.innerHTML = project ? projectPage(project) : '';
   if (project) {
-    if (!document.body.classList.contains('case-open')) lastFocused = document.activeElement;
-    renderCaseStudy(project);
-    view.hidden = false;
-    document.body.classList.add('case-open');
-    document.title = `${project.name} — Girikshit Kumar`;
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    view.querySelector('.case-crumb')?.focus?.();
-  } else {
-    cleanupAuraParallax?.();
-    cleanupGaurdianBg?.();
-    document.body.classList.remove('case-open');
-    view.hidden = true;
-    view.innerHTML = '';
-    document.title = 'Girikshit Kumar - Product Designer & AI Engineer';
-    if (lastFocused && document.body.contains(lastFocused)) lastFocused.focus?.();
-    if (slug) history.replaceState(null, '', '#/');
+    scrollTo({ top: 0, behavior: 'instant' });
+    study.querySelector('h1').focus({ preventScroll: true });
+  } else if (wasStudy) {
+    const target = ['main-content', 'work', 'expertise', 'contact'].includes(slug)
+      ? document.getElementById(slug)
+      : null;
+    const back = !target || (slug === 'work' && previousFocus?.closest('.project'));
+    if (back && previousFocus) {
+      scrollTo({ top: previousY, behavior: 'instant' });
+      previousFocus.focus({ preventScroll: true });
+    } else (target || document.querySelector('#work')).scrollIntoView({ behavior: 'instant' });
+    previousFocus = null;
   }
 }
 
-export function initCaseStudyRouting() {
-  window.addEventListener('hashchange', navigateFromHash);
-  navigateFromHash();
-
-  document.querySelectorAll('.project[data-url], .project[data-slug]').forEach((card) => {
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.like-btn') || e.target.closest('.view-link') || e.target.closest('.trip-gallery-item')) return;
-      const slug = card.dataset.slug || slugForCard(card);
-      if (!slug) return;
-      e.preventDefault();
-      location.hash = `#/${slug}`;
-    });
+export function initPortfolio() {
+  document.querySelector('#projects').innerHTML = projects.map(card).join('');
+  history.scrollRestoration = 'manual';
+  window.addEventListener('hashchange', route);
+  window.addEventListener('keydown', (e) => {
+    if (
+      e.key === 'Escape' &&
+      !dialog.open &&
+      !study.hidden &&
+      !document.querySelector('.menu[aria-expanded="true"]')
+    ) {
+      if (previousFocus) history.back();
+      else location.hash = 'work';
+    }
   });
+  route();
 }
