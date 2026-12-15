@@ -12,6 +12,16 @@
   --gray: #555;
   --muted: #6f6f6f;
   --lime: #cf0;
+  --surface: #fff;
+  --target: 44px;
+  --pill-height: 52px;
+  --label: 15px;
+  --meta: 14px;
+  --round: 999px;
+  --panel: 28px;
+  --tile: 16px;
+  --space: 8px;
+  --arrow: url(./design/explore.svg);
   --ease: cubic-bezier(0.21, 0.82, 0.23, 1);
   font:
     400 16px/1.5 Inter,
@@ -53,6 +63,11 @@ button {
   outline: 3px solid #477603;
   outline-offset: 4px;
 }
+:is(.end, .viewer) :focus-visible,
+.playback:focus-visible {
+  outline-color: var(--lime);
+  box-shadow: 0 0 0 4px var(--ink);
+}
 main:focus,
 h1:focus {
   outline: none;
@@ -81,8 +96,9 @@ video {
 .skip:focus {
   top: 12px;
 }
-header,
 nav,
+nav a,
+.social,
 .pill,
 .brand,
 footer,
@@ -98,12 +114,16 @@ h2,
   align-items: center;
 }
 header {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
   height: 88px;
-  justify-content: space-between;
   position: relative;
   z-index: 2;
 }
 .brand {
+  justify-self: start;
+  padding: 8px 0;
   font-weight: 600;
   font-size: 21px;
   letter-spacing: -0.045em;
@@ -114,61 +134,97 @@ header {
   margin-top: 6px;
 }
 nav {
-  gap: 34px;
-  color: #333;
-  font-size: 15px;
+  gap: 32px;
 }
 nav a,
-.actions a {
+.social {
+  min-height: var(--target);
+  color: var(--gray);
+  font-size: var(--label);
+  font-weight: 500;
+  letter-spacing: -0.012em;
   transition: color 0.2s;
 }
+.social {
+  justify-self: end;
+}
 nav a:hover,
+.social:hover,
 .actions a:hover,
 .bio a:hover,
+.description:hover h3,
 .crumb a:hover {
+  color: var(--ink);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 .menu {
   display: none;
 }
 .pill {
-  gap: 8px;
+  gap: var(--space);
   justify-content: center;
   width: max-content;
+  max-width: 100%;
   padding: 0 24px;
-  height: 52px;
-  border-radius: 99px;
+  min-height: var(--pill-height);
+  border-radius: var(--round);
   background: var(--ink);
-  color: white;
-  font-size: 15px;
+  color: var(--surface);
+  font-size: var(--label);
   letter-spacing: -0.012em;
   font-weight: 500;
-  transition:
-    transform 0.28s var(--ease),
-    background 0.25s;
-}
-.pill img:last-child,
-.actions img {
   transition: transform 0.28s var(--ease);
+}
+
+/* One arrow, tinted by its label. Direction describes the destination. */
+:is(.pill, .social, .actions a, .controls button)::after {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: var(--arrow) center / contain no-repeat;
+  rotate: var(--direction, 0deg);
+  transition: translate 0.28s var(--ease);
+}
+a[target='_blank'] {
+  --direction: -45deg;
+}
+.social::after {
+  width: 17px;
+  height: 17px;
+  margin-left: 4px;
+}
+.explore {
+  --direction: 90deg;
+}
+.back,
+.controls button:first-child {
+  --direction: 180deg;
+}
+.back::after {
+  order: -1;
 }
 .pill:hover {
   transform: translateY(-2px);
 }
-.pill:hover img:last-child,
-.actions a:hover img {
-  transform: translate(2px, -2px);
+.actions a:hover::after {
+  translate: 2px 0;
 }
-.explore:hover img:last-child {
-  transform: translateX(3px);
+a[target='_blank']:hover::after {
+  translate: 2px -2px;
 }
-.pill:active {
+.explore:hover::after {
+  translate: 0 2px;
+}
+.back:hover::after {
+  translate: -2px 0;
+}
+:is(.pill, .like, .viewer button, .playback, .menu):active {
   transform: scale(0.97);
-}
-.social {
-  font-size: 14px;
-  height: 44px;
-  padding: 0 16px;
 }
 
 /* Keep the portrait and the paper centered on the same point. */
@@ -303,15 +359,79 @@ h2 small,
 .compact {
   display: block;
   aspect-ratio: 502/294;
-  border-radius: 26px;
+  border-radius: var(--panel);
   overflow: hidden;
   background: var(--raised);
 }
-.preview img {
+.preview-frame,
+.preview {
+  position: relative;
+}
+.preview img,
+.preview video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.48s var(--ease);
+}
+.preview video {
+  opacity: 0;
+  transition: opacity 0.24s var(--ease);
+}
+.preview video.ready {
+  opacity: 1;
+}
+.playback {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  min-width: var(--target);
+  height: var(--target);
+  background: rgb(17 17 17 / 80%);
+  color: var(--surface);
+  border: 1px solid #ffffff40;
+  border-radius: var(--round);
+  transition: background 0.2s;
+}
+.playback:hover {
+  background: var(--ink);
+}
+.playback::before {
+  content: '';
+  width: 14px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+.playback[data-state='playing']::before {
+  width: 12px;
+  clip-path: polygon(0 0, 33% 0, 33% 100%, 67% 100%, 67% 0, 100% 0, 100% 100%, 0 100%);
+}
+.playback[data-state='loading']::before {
+  width: 18px;
+  height: 18px;
+  clip-path: none;
+  background: none;
+  border: 2px solid #fff5;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: loading 0.9s linear infinite;
+}
+@keyframes loading {
+  to { rotate: 1turn; }
+}
+.playback[data-state='failed']::before {
+  content: 'Retry preview';
+  background: none;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  padding: 0 14px;
+  font-size: var(--meta);
 }
 .gallery {
   display: flex;
@@ -324,7 +444,7 @@ h2 small,
   gap: 24px;
   padding: 40px 32px;
   background: var(--raised);
-  border-radius: 28px;
+  border-radius: var(--panel);
 }
 .gallery button {
   flex: none;
@@ -334,7 +454,7 @@ h2 small,
 .gallery img {
   width: 100%;
   aspect-ratio: 116/251;
-  border-radius: 14px;
+  border-radius: var(--tile);
   box-shadow: 0 6px 16px #0a0b081f;
   transition: transform 0.3s var(--ease);
 }
@@ -352,7 +472,7 @@ h2 small,
   width: 25.55%;
 }
 @media (hover: hover) {
-  .preview:hover img {
+  .preview:not(:has(video)):hover img {
     transform: scale(1.035);
   }
   .gallery button:hover img {
@@ -362,7 +482,7 @@ h2 small,
 .description {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 4px;
+  gap: 6px var(--space);
   margin: 20px 0 8px;
   align-items: center;
 }
@@ -372,6 +492,7 @@ h2 small,
   line-height: 1.2;
 }
 .description p {
+  grid-column: 1/-1;
   font-size: 16px;
   color: var(--gray);
   letter-spacing: -0.005em;
@@ -385,7 +506,7 @@ h2 small,
   font-size: 12px;
   letter-spacing: -0.01em;
   color: #333;
-  border-radius: 99px;
+  border-radius: var(--round);
 }
 .description .tag {
   grid-area: 1/2;
@@ -393,15 +514,14 @@ h2 small,
 .actions {
   justify-content: space-between;
   border-top: 1px solid var(--rule);
-  height: 50px;
   padding-top: 6px;
 }
 .actions a,
 .like {
-  font-size: 14px;
+  font-size: var(--meta);
   font-weight: 500;
-  gap: 8px;
-  min-height: 44px;
+  gap: var(--space);
+  min-height: var(--target);
 }
 .like {
   color: var(--gray);
@@ -462,7 +582,7 @@ dd {
   width: 100%;
   aspect-ratio: 1;
   background: var(--raised);
-  border-radius: 28px;
+  border-radius: var(--panel);
 }
 #chart {
   position: absolute;
@@ -474,10 +594,10 @@ dd {
 }
 .end {
   margin-top: 48px;
-  border-radius: 32px;
+  border-radius: var(--panel);
   padding: 72px 64px;
   background: var(--ink);
-  color: white;
+  color: var(--surface);
   display: flex;
   align-items: start;
   gap: 24px;
@@ -506,14 +626,14 @@ dd {
   color: #ccc;
 }
 .end .pill {
-  background: white;
+  background: var(--surface);
   color: var(--ink);
 }
 footer {
   font-weight: 600;
   border-top: 1px solid var(--rule);
   min-height: 91px;
-  font-size: 14px;
+  font-size: var(--meta);
   justify-content: space-between;
 }
 footer span {
@@ -555,7 +675,7 @@ footer span {
 }
 #study :is(.feature, video, .gallery) {
   width: 100%;
-  border-radius: 28px;
+  border-radius: var(--panel);
   margin-bottom: 72px;
 }
 #study :is(.feature, video) {
@@ -598,7 +718,7 @@ footer span {
 .choices div,
 .versions {
   padding: 26px;
-  border-radius: 22px;
+  border-radius: var(--panel);
   background: var(--raised);
 }
 .choices h3,
@@ -613,7 +733,7 @@ footer span {
 .choices img {
   margin: 0 auto 16px;
   width: 100%;
-  border-radius: 16px;
+  border-radius: var(--tile);
 }
 #compare h3 {
   margin: 20px 0;
@@ -623,13 +743,13 @@ footer span {
   margin-top: 0;
 }
 .versions button {
-  font-size: 14px;
+  font-size: var(--meta);
   text-align: left;
 }
 .versions img {
   margin-top: 10px;
   width: 100%;
-  border-radius: 16px;
+  border-radius: var(--tile);
 }
 #study .end {
   flex-direction: row;
@@ -642,14 +762,11 @@ footer span {
   display: block;
   font-size: 36px;
 }
-#study .pill {
-  background: var(--lime);
-}
 dialog {
   padding: 0;
   background: none;
   border: none;
-  color: white;
+  color: var(--surface);
   max-width: 96vw;
   max-height: 98dvh;
 }
@@ -663,31 +780,62 @@ body:has(dialog[open]) {
   flex-direction: column;
   gap: 12px;
   width: min(92vw, 490px);
-  padding: 4px;
+  padding: 8px;
+}
+.viewer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--space);
+  color: var(--surface);
+  font-size: 13px;
+}
+@media (pointer: coarse) {
+  .viewer-top p {
+    display: none;
+  }
+}
+.image-error {
+  padding: 24px;
+  text-align: center;
+}
+.viewer .image-error button {
+  font-size: var(--meta);
+  margin-top: 12px;
+  padding: 0 16px;
 }
 .viewer button {
-  height: 44px;
-  min-width: 44px;
+  height: var(--target);
+  min-width: var(--target);
   background: #ffffff20;
-  border-radius: 99px;
+  border-radius: var(--round);
   font-size: 22px;
 }
 .viewer button:hover {
   background: #ffffff36;
 }
+.controls button {
+  display: grid;
+  place-items: center;
+}
+.controls button::after {
+  width: 24px;
+  height: 24px;
+}
 .close {
-  align-self: end;
+  margin-left: auto;
 }
 #screen {
-  max-height: calc(96dvh - 185px);
-  border-radius: 20px;
+  max-height: calc(96dvh - 194px);
+  border-radius: var(--panel);
 }
 .controls {
   width: 100%;
   justify-content: space-between;
 }
 #caption {
-  font-size: 14px;
+  font-size: var(--meta);
 }
 #stages {
   gap: 4px;
@@ -733,17 +881,20 @@ body:has(dialog[open]) {
   header {
     height: 72px;
   }
-  .social {
-    height: 44px;
-    padding: 0 18px;
+  :root {
+    --label: 14px;
+    --pill-height: 50px;
+    --panel: 20px;
+    --tile: 12px;
   }
-  .social span {
-    display: none;
+  header {
+    grid-template-columns: 1fr auto auto;
+    column-gap: 16px;
   }
   .menu {
     display: grid;
-    height: 44px;
-    width: 44px;
+    height: var(--target);
+    width: var(--target);
     place-content: center;
     gap: 5px;
     background: var(--raised);
@@ -769,9 +920,9 @@ body:has(dialog[open]) {
     top: 64px;
     right: 0;
     left: 0;
-    background: white;
+    background: var(--surface);
     box-shadow: 0 12px 38px #0001;
-    border-radius: 20px;
+    border-radius: var(--panel);
     padding: 12px 20px;
   }
   nav.open {
@@ -821,9 +972,7 @@ body:has(dialog[open]) {
     margin: 10px auto 0;
   }
   .explore {
-    height: 50px;
     align-self: center;
-    font-size: 14px;
   }
   .paper {
     background-image: url(./design/depth-small.webp);
@@ -835,10 +984,6 @@ body:has(dialog[open]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
     margin-top: 40px;
-  }
-  .preview,
-  .gallery.compact {
-    border-radius: 20px;
   }
   .gallery.compact {
     padding: 0 4%;
@@ -854,12 +999,7 @@ body:has(dialog[open]) {
     font-size: 26px;
   }
   .description p {
-    font-size: 14px;
-    grid-column: 1/-1;
-  }
-  .actions a,
-  .like {
-    font-size: 13px;
+    font-size: var(--meta);
   }
   .tag {
     font-size: 11px;
@@ -889,7 +1029,7 @@ body:has(dialog[open]) {
   }
   #contact .end {
     background: var(--ink);
-    border-radius: 24px;
+    border-radius: var(--panel);
     padding: 36px 24px;
     margin-top: 32px;
   }
@@ -904,10 +1044,8 @@ body:has(dialog[open]) {
     font-size: 16px;
     line-height: 24px;
   }
-  .end .pill {
-    font-size: 14px;
-    padding: 0 20px;
-    height: 50px;
+  .pill {
+    padding: 0 18px;
   }
   footer {
     min-height: 115px;
@@ -945,7 +1083,6 @@ body:has(dialog[open]) {
   }
   #study :is(.feature, video, .gallery) {
     margin-bottom: 40px;
-    border-radius: 20px;
   }
   #study .gallery {
     display: grid;
@@ -954,10 +1091,10 @@ body:has(dialog[open]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   #study .gallery button {
-    background: white;
+    background: var(--surface);
     width: 100%;
     padding: 8px;
-    border-radius: 12px;
+    border-radius: var(--tile);
   }
   #study .gallery img {
     box-shadow: none;
@@ -1004,7 +1141,6 @@ body:has(dialog[open]) {
   }
   #study .end {
     padding: 30px 24px;
-    border-radius: 24px;
     flex-direction: column;
     align-items: start;
     margin-top: 14px;

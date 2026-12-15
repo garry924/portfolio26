@@ -20,9 +20,7 @@
     <nav id="links" aria-label="Main">
       <a href="#work">Work</a><a href="#expertise">Expertise</a><a href="#contact">Contact</a>
     </nav>
-    <a class="pill social" href="https://www.linkedin.com/in/girikshit-kumar-2129ba27b/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile">
-      <img src="./design/in-white.svg" alt=""><span>LinkedIn</span><img src="./design/link-white.svg" alt="">
-    </a>
+    <a class="social" href="https://www.linkedin.com/in/girikshit-kumar-2129ba27b/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile">LinkedIn</a>
     <button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"></button>
   </header>
   <main id="main-content" tabindex="-1">
@@ -35,18 +33,18 @@
             <p>I’m a product designer and a fourth-year Bachelor of Design student at Delhi Technological University.</p>
             <p>I designed <a href="#/settlethat">SettleThat</a> to help friends split trip costs. In <a href="#/aura">AURA</a>, you can take an earbud apart in 3D as you scroll.</p>
           </div>
-          <a class="pill explore" href="#work">Explore my work <img src="./design/explore.svg" alt=""></a>
+          <a class="pill explore" href="#work">Explore my work</a>
         </div>
       </section>
       <div class="paper">
         <div class="wrap">
           <section id="work">
-            <h2><small>01</small>Selected work</h2>
+            <h2>Selected work</h2>
             <div class="grid" id="projects"></div>
             <noscript>Please enable JavaScript to explore the interactive case studies.</noscript>
           </section>
           <section id="expertise">
-            <h2><small>02</small>Expertise</h2>
+            <h2>Expertise</h2>
             <div class="practice">
               <div>
                 <h3>From screen <span>to object.</span></h3>
@@ -62,12 +60,12 @@
             </div>
           </section>
           <section id="contact">
-            <h2><small>03</small>Contact</h2>
+            <h2>Contact</h2>
             <div class="end">
               <h3>Let’s work <span>together</span><b>.</b></h3>
               <p>I’m open to collaborations in product design, branding and 3D visualization.</p>
               <a class="pill" href="https://www.linkedin.com/in/girikshit-kumar-2129ba27b/" target="_blank" rel="noopener noreferrer">
-                <img src="./design/in.svg" alt="">Connect on LinkedIn<img src="./design/arrow.svg" alt="">
+                Connect on LinkedIn
               </a>
             </div>
           </section>
@@ -79,12 +77,19 @@
   </main>
   <dialog aria-labelledby="caption">
     <div class="viewer">
-      <button class="close" aria-label="Close gallery">×</button>
+      <div class="viewer-top">
+        <p>Use arrow keys to browse · Esc to close</p>
+        <button class="close" aria-label="Close gallery">×</button>
+      </div>
       <img id="screen" alt="">
+      <div class="image-error" hidden>
+        <p role="status">This screen couldn’t load.</p>
+        <button type="button">Try again</button>
+      </div>
       <div class="controls">
-        <button aria-label="Previous screen">←</button>
+        <button aria-label="Previous screen"></button>
         <p id="caption" aria-live="polite"></p>
-        <button aria-label="Next screen">→</button>
+        <button aria-label="Next screen"></button>
       </div>
       <div id="stages"></div>
     </div>

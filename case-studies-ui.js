@@ -1,5 +1,5 @@
 import { projects, trips, animalCare } from './case-studies.js';
-import openIcon from './design/link.svg';
+import { initPreviews } from './previews.js';
 import pixel from './design/visual-craft.webp';
 import animal from './design/gaurdian.webp';
 import earbud from './design/aura.webp';
@@ -15,7 +15,7 @@ const covers = {
 };
 const videos = { aura: 'portfolio26/aura-earbud.webm', valueline: 'portfolio26/valueline.webm' };
 const external = 'target="_blank" rel="noopener noreferrer"';
-const arrow = `<img src="${openIcon}" alt="">`;
+
 const levels = [
   ['lowfi', 'Wireframe'],
   ['medium', 'Mid-fidelity'],
@@ -46,23 +46,28 @@ function gallery(id, compact = false) {
   </div>`;
 }
 
+function preview(p, link) {
+  const animated = ['gaurdian', 'aura', 'valueline'].includes(p.id);
+  return `<div class="preview-frame">
+    <a class="preview" href="${link}" aria-label="${p.name} case study">
+      <img loading="lazy" src="${covers[p.id]}" alt="">
+      ${animated ? `<video muted loop playsinline preload="none" aria-hidden="true"
+        data-src="${base}${p.id}-card.webm"></video>` : ''}
+    </a>
+    ${animated ? `<button class="playback" data-name="${p.name}" aria-label="Play ${p.name} preview"></button>` : ''}
+  </div>`;
+}
+
 function card(p) {
   const link = '#/' + p.slug;
   return `<article class="project">
-    ${
-      p.id === 'tripPlanner'
-        ? gallery(p.id, true)
-        : `
-      <a class="preview" href="${link}" aria-label="${p.name} case study">
-        <img loading="lazy" src="${covers[p.id]}" alt="">
-      </a>`
-    }
+    ${p.id === 'tripPlanner' ? gallery(p.id, true) : preview(p, link)}
     <a class="description" href="${link}">
       <h3>${p.name}</h3><p>${p.subtitle}</p><span class="tag">${p.tags[0]}</span>
     </a>
     <div class="actions">
       <button class="like" data-project="${p.id}" aria-label="Like ${p.name}" aria-pressed="false">${p.likes}</button>
-      ${p.url ? `<a href="${p.url}" ${external}>View project ${arrow}</a>` : `<a href="${link}">View case study ${arrow}</a>`}
+      ${p.url ? `<a href="${p.url}" ${external}>View project</a>` : `<a href="${link}">View case study</a>`}
     </div>
   </article>`;
 }
@@ -118,15 +123,27 @@ function projectPage(p) {
       </div>
     </section>
     <div class="end"><h2>${p.cta}<b>.</b></h2>
-      ${p.url ? `<a class="pill" href="${p.url}" ${external}>Open project ${arrow}</a>` : `<a class="pill" href="#work">Back to gallery ${arrow}</a>`}
+      ${p.url ? `<a class="pill" href="${p.url}" ${external}>View project</a>` : `<a class="pill back" href="#work">Back to work</a>`}
     </div>`;
 }
+
+const frame = dialog.querySelector('#screen');
+const imageError = dialog.querySelector('.image-error');
+frame.addEventListener('error', () => {
+  frame.hidden = true;
+  imageError.hidden = false;
+});
+imageError.querySelector('button').onclick = () => {
+  dialog.querySelector('.close').focus();
+  display();
+};
 
 let current, index, stage;
 function display(step = 0) {
   const slides = screens[current];
   index = (index + step + slides.length) % slides.length;
-  const frame = dialog.querySelector('#screen');
+  imageError.hidden = true;
+  frame.hidden = false;
   frame.src = source(current, index, stage);
   frame.alt = slides[index][0];
   dialog.querySelector('#caption').textContent = `${frame.alt} · ${index + 1}/${slides.length}`;
@@ -217,4 +234,5 @@ export function initPortfolio() {
     }
   });
   route();
+  initPreviews(home, dialog);
 }

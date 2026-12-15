@@ -7,8 +7,13 @@ const nav = document.querySelector('nav');
 function toggleMenu(open) {
   menu.setAttribute('aria-expanded', open);
   nav.classList.toggle('open', open);
+  if (open) nav.querySelector('a').focus({ preventScroll: true });
 }
 menu.addEventListener('click', () => toggleMenu(!nav.classList.contains('open')));
+document.addEventListener('focusin', (e) => {
+  if (nav.classList.contains('open') && e.target !== menu && !nav.contains(e.target)) toggleMenu(false);
+});
+matchMedia('(max-width: 800px)').addEventListener('change', () => toggleMenu(false));
 document.addEventListener('click', (e) => {
   if (!menu.contains(e.target)) toggleMenu(false);
 });
